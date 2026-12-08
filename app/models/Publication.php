@@ -4,11 +4,31 @@
  *
  * - Catégorie "cours"                        => table `cours`
  * - Catégories "exercices", "annales", "competences" => table `ressources`
- * - La LECTURE se fait via la vue `v_publications` qui réunit les deux tables.
+ * - La LECTURE se fait via la sous-requête SOURCE qui réunit les deux tables.
  * - L'ÉCRITURE se fait dans la bonne table selon la catégorie.
  */
 class Publication
 {
+    /**
+     * Réunion de `cours` et `ressources` (même contenu que l'ancienne vue `v_publications`).
+     * Écrite ici plutôt qu'en vue SQL : certains hébergeurs (ex. InfinityFree)
+     * interdisent la création de vues. S'utilise ainsi : FROM ' . Publication::SOURCE . ' v
+     */
+    public const SOURCE = "(SELECT _utf8mb4'cours' COLLATE utf8mb4_unicode_ci AS source,
+               c.id,
+               _utf8mb4'cours' COLLATE utf8mb4_unicode_ci AS categorie,
+               c.titre, c.description, c.type, c.lien_url, c.fichier_url,
+               c.fichier_nom_original, c.fichier_mime, c.fichier_taille, c.stockage,
+               c.matiere_id, c.actif, c.publie_par, c.date_creation, c.date_modification
+        FROM cours c
+        UNION ALL
+        SELECT _utf8mb4'ressources' COLLATE utf8mb4_unicode_ci,
+               r.id, r.categorie,
+               r.titre, r.description, r.type, r.lien_url, r.fichier_url,
+               r.fichier_nom_original, r.fichier_mime, r.fichier_taille, r.stockage,
+               r.matiere_id, r.actif, r.publie_par, r.date_creation, r.date_modification
+        FROM ressources r)";
+
     /** Table SQL correspondant à une catégorie. */
     public static function table(string $categorie): string
     {
@@ -19,7 +39,7 @@ class Publication
     private const SELECT_COMPLET = 'SELECT v.*, m.nom AS matiere_nom, s.id AS semestre_id, s.nom AS semestre_nom,
                n.id AS niveau_id, n.nom AS niveau_nom, f.id AS filiere_id, f.nom AS filiere_nom,
                CONCAT(a.prenom, \' \', a.nom) AS auteur
-        FROM v_publications v
+        FROM ' . self::SOURCE . ' v
         JOIN matieres m  ON m.id = v.matiere_id
         JOIN semestres s ON s.id = m.semestre_id
         JOIN niveaux n   ON n.id = s.niveau_id
@@ -124,7 +144,7 @@ class Publication
     /** Nombre de publications par catégorie : ['cours' => 3, 'exercices' => 5, ...] */
     public static function compterParCategorie(bool $public = false): array
     {
-        $sql = 'SELECT v.categorie, COUNT(*) AS total FROM v_publications v
+        $sql = 'SELECT v.categorie, COUNT(*) AS total FROM ' . self::SOURCE . ' v
                 JOIN matieres m  ON m.id = v.matiere_id
                 JOIN semestres s ON s.id = m.semestre_id
                 JOIN niveaux n   ON n.id = s.niveau_id
@@ -141,7 +161,7 @@ class Publication
 
     public static function compter(): int
     {
-        return (int) Database::connexion()->query('SELECT COUNT(*) FROM v_publications')->fetchColumn();
+        return (int) Database::connexion()->query('SELECT COUNT(*) FROM ' . self::SOURCE . ' v')->fetchColumn();
     }
 
     /** Enregistre une nouvelle publication dans la bonne table. */

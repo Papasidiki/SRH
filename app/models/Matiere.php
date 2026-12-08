@@ -9,7 +9,8 @@ class Matiere
     {
         $stmt = Database::connexion()->prepare(
             'SELECT m.*,
-                    (SELECT COUNT(*) FROM v_publications v WHERE v.matiere_id = m.id AND v.actif = 1) AS nb_ressources
+                    (SELECT COUNT(*) FROM cours c WHERE c.matiere_id = m.id AND c.actif = 1)
+                    + (SELECT COUNT(*) FROM ressources r WHERE r.matiere_id = m.id AND r.actif = 1) AS nb_ressources
              FROM matieres m
              WHERE m.semestre_id = ? AND m.actif = 1
              ORDER BY m.ordre, m.nom'
@@ -34,7 +35,8 @@ class Matiere
 
         $sql = 'SELECT m.*, s.nom AS semestre_nom, n.id AS niveau_id, n.nom AS niveau_nom,
                        f.id AS filiere_id, f.nom AS filiere_nom,
-                       (SELECT COUNT(*) FROM v_publications v WHERE v.matiere_id = m.id) AS nb_ressources
+                       (SELECT COUNT(*) FROM cours c WHERE c.matiere_id = m.id)
+                       + (SELECT COUNT(*) FROM ressources r WHERE r.matiere_id = m.id) AS nb_ressources
                 FROM matieres m
                 JOIN semestres s ON s.id = m.semestre_id
                 JOIN niveaux n   ON n.id = s.niveau_id
@@ -91,8 +93,10 @@ class Matiere
 
     public static function nombrePublications(int $id): int
     {
-        $stmt = Database::connexion()->prepare('SELECT COUNT(*) FROM v_publications WHERE matiere_id = ?');
-        $stmt->execute([$id]);
+        $stmt = Database::connexion()->prepare(
+            'SELECT (SELECT COUNT(*) FROM cours WHERE matiere_id = ?) + (SELECT COUNT(*) FROM ressources WHERE matiere_id = ?)'
+        );
+        $stmt->execute([$id, $id]);
         return (int) $stmt->fetchColumn();
     }
 

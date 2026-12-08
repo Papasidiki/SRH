@@ -129,7 +129,7 @@ puis affiche la vue `app/views/public/filiere.php` dans la mise en page `app/vie
 | `cours` | Cours en ligne (catégorie « cours ») |
 | `ressources` | Exercices, annales, compétences (une contrainte interdit d'y mettre des cours) |
 | `categories_ressources` | Les 4 catégories (noms, descriptions, icônes) |
-| `v_publications` | Vue qui réunit `cours` et `ressources` (recherche, statistiques) |
+| `v_publications` | Vue qui réunit `cours` et `ressources` (facultative : le code utilise désormais la même requête écrite en PHP, `Publication::SOURCE`, car certains hébergeurs interdisent les vues) |
 | `administrateurs` | Comptes (mot de passe haché avec `password_hash`) |
 | `logs_activites` | Historique des actions administratives |
 | `tentatives_connexion` | Protection contre les essais de mots de passe en série |
@@ -205,6 +205,8 @@ Sur ce PC, Windows bloque actuellement `php_openssl.dll` : le mode S3 ne peut ê
 ---
 
 ## 9. Mise en ligne (checklist)
+
+Pour InfinityFree (hébergement gratuit), suivez le guide détaillé : [DEPLOIEMENT_INFINITYFREE.md](DEPLOIEMENT_INFINITYFREE.md).
 
 1. Copier le projet sur l'hébergement. Si possible, faire pointer la **racine du site sur `public/`** ;
    sinon, le `.htaccess` racine s'en charge.
