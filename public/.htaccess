@@ -1,0 +1,7 @@
+# Dossier public : la seule partie du site accessible depuis le navigateur.
+Options -Indexes
+DirectoryIndex index.php
+
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

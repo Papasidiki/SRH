@@ -1,0 +1,11 @@
+# Documents envoyés et fichiers internes : aucun accès direct.
+# Les documents sont servis uniquement par public/telecharger.php.
+Require all denied
+
+# Double sécurité : aucun script ne peut être exécuté ici.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phar
+Options -ExecCGI -Indexes

@@ -1,0 +1,37 @@
+# Ne jamais publier ces fichiers
+.env
+.env.*
+!.env.example
+storage/uploads/*
+!storage/uploads/.htaccess
+storage/install.lock
+
+# Sauvegardes (bases de données, ancien site...)
+database/backups/*
+!database/backups/.htaccess
+*.sql.gz
+*.zip
+*.rar
+*.7z
+
+# Clés et certificats privés
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Exécutables / installeurs
+*.exe
+*.msi
+# Fichiers temporaires
+*.log
+*.tmp
+*.bak
+
+# Dépendances
+/vendor/
+/node_modules/
+
+# Fichiers système
+.DS_Store
+Thumbs.db

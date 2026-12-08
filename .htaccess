@@ -1,0 +1,24 @@
+# =====================================================================
+# SRH - Student Resource Hub
+# Seul le dossier public/ est accessible depuis le navigateur.
+# Toute adresse est redirigée (en interne) vers public/ :
+#   http://localhost/SRC/            -> public/index.php
+#   http://localhost/SRC/filiere.php -> public/filiere.php
+#   http://localhost/SRC/.env        -> public/.env (n'existe pas : 404)
+# En production, on peut aussi pointer directement la racine du site sur public/.
+# =====================================================================
+
+Options -Indexes
+DirectoryIndex index.php
+
+# Fichiers cachés (.env, .htaccess, .git...) : toujours interdits
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(?!public/)(.*)$ public/$1 [L]
+</IfModule>
+
+# Sans mod_rewrite, on interdit tout sauf public/ (voir les .htaccess des sous-dossiers)
